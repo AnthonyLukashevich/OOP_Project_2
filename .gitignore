@@ -1,0 +1,8 @@
+﻿*.class
+.vscode/
+.idea/
+.DS_Store
+docs/
+out/
+*.class
+data/data.csv

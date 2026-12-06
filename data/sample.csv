@@ -1,0 +1,4 @@
+date,morning_activity_tomorrow,day_of_week,exercise_duration_hours,exercise_intensity,exercise_end_hours_before_8pm,daily_steps,recreational_screen_time_hours,bedtime_hours_after_8pm,swim_season,sleep_duration_score,total_sleep_hours,awake_minutes,sleep_interruptions_score,notes
+2026-01-01,N,Thursday,1,3,2,8000,2,1,N,45,8,10,18,"test, with comma"
+2026-01-02,Y,Friday,,,,6000,1.5,3,N,,,,,evening only
+2026-01-03,N,Saturday,0.5,2,1,,3,2,N,40,7,15,17,
