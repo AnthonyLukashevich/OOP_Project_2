@@ -4,5 +4,6 @@
 .DS_Store
 docs/
 out/
-*.class
 data/data.csv
+*.bak
+data/data-original.csv
