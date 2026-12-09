@@ -1,8 +1,6 @@
 import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.format.TextStyle;
@@ -92,15 +90,11 @@ public class EntryWindow extends JFrame {
 
     /** Loads the CSV if it exists; quits on a bad file so a save can't overwrite it. */
     private void loadRecords() {
-        if (!Files.exists(Path.of(path))) {
-            return; // no file yet, a new one is created on the first save
-        }
         try {
-            records = CsvManager.load(path); // read all days
+            records = CsvManager.load(path);
         } catch (IOException | DataFormatException e) {
-            JOptionPane.showMessageDialog(null, "Couldn't open " + path + ":\n" + e.getMessage()
-                    + "\n\nNothing was changed.", "Problem with the data file", JOptionPane.ERROR_MESSAGE);
-            System.exit(0); // quit so a save can't overwrite the file
+            JOptionPane.showMessageDialog(this, "Could not load data: " + e.getMessage());
+            return;
         }
     }
 
@@ -124,7 +118,15 @@ public class EntryWindow extends JFrame {
             showError("Exercise intensity and finish time need exercise hours. Add the hours, or clear those two.");
             return;
         }
-        DailyRecord old = findRecord(date); // an existing entry for this date, if any
+        DailyRecord old = null;
+
+        for (DailyRecord r : records) {
+            if (r.getDate().equals(date)) {
+            old = r;
+            break;
+            }
+        }
+
         if (old != null && JOptionPane.showConfirmDialog(this, "There is already an entry for " + date
                 + ". Replace it?", "Replace entry?", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return; // user chose not to replace it
@@ -150,12 +152,15 @@ public class EntryWindow extends JFrame {
             records.remove(old); // swap the old entry for the new one
         }
         records.add(r);
-        if (!saveFile()) {
-            records.remove(r); // it didn't reach the file, so undo
+        try {
+            CsvManager.save(path, records);
+        } catch (IOException e) {
+            records.remove(r);
             if (old != null) {
                 records.add(old);
             }
-            return;
+        showError("Could not save data: " + e.getMessage());
+        return;
         }
         JOptionPane.showMessageDialog(this, "Saved entry for " + date + " (" + dayName + ").");
         clearFields();
@@ -173,37 +178,7 @@ public class EntryWindow extends JFrame {
         }
         return boxes[field].getText(); // from the text box
     }
-
-    /**
-     * Finds the record for a date.
-     *
-     * @param date yyyy-mm-dd
-     * @return the record, or null if there isn't one
-     */
-    private DailyRecord findRecord(String date) {
-        for (DailyRecord r : records) { // for-each over all days
-            if (r.getDate().equals(date)) {
-                return r;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Writes the CSV file.
-     *
-     * @return true if it saved, false if an error popup was shown
-     */
-    private boolean saveFile() {
-        try {
-            CsvManager.save(path, records);
-            return true;
-        } catch (IOException e) {
-            showError("Couldn't save the file: " + e.getMessage());
-            return false;
-        }
-    }
-
+    
     /** Resets every field for the next entry. */
     private void clearFields() {
         dateField.setText(LocalDate.now().minusDays(1).toString());

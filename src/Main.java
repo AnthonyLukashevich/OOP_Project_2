@@ -15,10 +15,19 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("Student Wellness Tracker"); // show the app name
         String path = args.length > 0 ? args[0] : "data/data.csv"; // command-line argument or default
+        if (args.length > 1 && args[1].equals("analysis")) {
+            SwingUtilities.invokeLater(() -> new Analysis(path));
+            return;
+    }
         if (args.length < 2 || !args[1].equals("text")) { // "text" as a second argument keeps the old printout
-            javax.swing.SwingUtilities.invokeLater(() -> new EntryWindow(path)); // open the window instead
-            return; // skip the text printout below
-        }
+            try {
+                CsvManager.createNewData(path);
+                SwingUtilities.invokeLater(() -> new EntryWindow(path));
+            } catch (IOException e) {
+                System.out.println("Could not create the data file: " + e.getMessage());
+            }
+        return;
+    }
         try {
             List<DailyRecord> records = CsvManager.load(path); // read the file
             int withMorning = 0; // days that have sleep data

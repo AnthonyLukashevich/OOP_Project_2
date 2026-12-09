@@ -3,7 +3,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Reads the wellness CSV file.
@@ -57,9 +58,6 @@ public class CsvManager {
             lines.add(toLine(r)); // one line per record
         }
         Path file = Path.of(path); // the real file
-        if (Files.exists(file)) {
-            Files.copy(file, Path.of(path + ".bak"), StandardCopyOption.REPLACE_EXISTING); // safety backup
-        }
         Files.write(file, lines); // write everything
     }
 
@@ -105,7 +103,7 @@ public class CsvManager {
      * @throws DataFormatException if the row is invalid
      */
     private static DailyRecord parseLine(String line) throws DataFormatException {
-        String[] p = line.split(",", 15); // limit 15: notes is last, so commas inside notes stay together
+        String[] p = line.split(",", -1);
         if (p.length != 15) {
             throw new DataFormatException("expected 15 columns but found " + p.length);
         }
@@ -126,5 +124,17 @@ public class CsvManager {
             r.set(i, p[i < 6 ? i + 3 : i + 4]); // columns 3-8, then 10-13 (column 9 is swim_season)
         }
         return r;
+    }
+
+    public static void createNewData(String path) throws IOException {
+        Path file = Path.of(path);
+
+        if (file.getParent() != null) {
+            Files.createDirectories(file.getParent());
+        }
+
+        if (!Files.exists(file)) {
+            Files.writeString(file, HEADER + System.lineSeparator());
+        }
     }
 }
